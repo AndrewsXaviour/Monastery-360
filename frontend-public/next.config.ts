@@ -119,12 +119,12 @@ const nextConfig: NextConfig = {
               "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
               // style-src: unsafe-inline for Tailwind CSS + Google Fonts stylesheet
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              // img-src: API media, Leaflet markers (unpkg), demo panorama (threejs.org), data URIs, blobs
-              `img-src 'self' ${apiProtocol}://${apiHost} https://unpkg.com https://threejs.org data: blob:`,
+              // img-src: API media, map tiles (OSM, CartoDB), Leaflet markers (unpkg), demo panorama (threejs.org), data URIs, blobs
+              `img-src 'self' ${apiProtocol}://${apiHost} https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.cartocdn.com https://unpkg.com https://threejs.org data: blob:`,
               // font-src: Google Fonts (Inter) served from fonts.gstatic.com
               "font-src 'self' https://fonts.gstatic.com",
-              // connect-src: API backend, OpenStreetMap tiles, Leaflet assets, and Sentry error reporting
-              `connect-src 'self' ${apiProtocol}://${apiHost} https://*.tile.openstreetmap.org https://unpkg.com https://*.sentry.io`,
+              // connect-src: API backend, map tiles, Leaflet assets, and Sentry error reporting
+              `connect-src 'self' ${apiProtocol}://${apiHost} https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://*.cartocdn.com https://unpkg.com https://*.sentry.io`,
               // media-src: panoramic textures loaded from the API
               `media-src 'self' ${apiProtocol}://${apiHost}`,
               // frame-src: no iframes allowed
