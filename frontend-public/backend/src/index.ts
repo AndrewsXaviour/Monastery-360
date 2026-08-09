@@ -163,7 +163,7 @@ server.on('error', (err: NodeJS.ErrnoException) => {
   process.exit(1);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   logger.info({ port: PORT }, '🏯 Monastery360 Backend API started');
   logger.info({ url: `http://localhost:${PORT}/health` }, 'Health check endpoint');
   logger.info({ url: `http://localhost:${PORT}/images/` }, 'Static images endpoint');
