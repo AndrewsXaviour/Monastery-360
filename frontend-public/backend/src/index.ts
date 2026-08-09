@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import http from 'http';
 import pinoHttp from 'pino-http';
 import { configureSecurity, writeLimiter, uploadLimiter } from './middleware/security';
@@ -74,7 +75,9 @@ app.use(express.json());
 
 // ─── Static File Serving (B-103a, B-103d) ────────────────────────────────────
 // Serve uploaded images and thumbnails
-const IMAGES_DIR = path.join(__dirname, '..', 'data', 'images');
+const primaryImagesDir = path.join(__dirname, '..', 'data', 'images');
+const fallbackImagesDir = path.join(process.cwd(), 'data', 'images');
+const IMAGES_DIR = fs.existsSync(primaryImagesDir) ? primaryImagesDir : fallbackImagesDir;
 app.use('/images', express.static(IMAGES_DIR, {
   maxAge: '7d',
   etag: true,
