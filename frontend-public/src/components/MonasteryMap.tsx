@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
 import { Icon, DivIcon, LatLngTuple } from 'leaflet';
 import Link from 'next/link';
@@ -10,6 +10,17 @@ import { MapPin, ExternalLink, Calendar } from 'lucide-react';
 import { Monastery } from '@/types';
 import 'leaflet/dist/leaflet.css';
 import 'react-leaflet-markercluster/styles';
+
+function MapResizer() {
+  const map = useMap();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [map]);
+  return null;
+}
 
 /** Custom orange/amber cluster icon matching the site theme */
 export const createClusterIcon = (cluster: { getChildCount: () => number }): DivIcon => {
@@ -106,9 +117,10 @@ function MonasteryMapComponent({
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
       >
+        <MapResizer />
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
         />
         
         <MarkerClusterGroup
