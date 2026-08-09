@@ -74,21 +74,25 @@ app.use(cors({
 app.use(express.json());
 
 // ─── Static File Serving (B-103a, B-103d) ────────────────────────────────────
-// Serve uploaded images and thumbnails
-const possibleImagePaths = [
-  path.join(__dirname, '..', 'data', 'images'),
-  path.join(__dirname, 'data', 'images'),
-  path.join(process.cwd(), 'data', 'images'),
-  path.join(process.cwd(), 'frontend-public', 'backend', 'data', 'images'),
-  path.join(process.cwd(), 'backend', 'data', 'images'),
-];
-const IMAGES_DIR = possibleImagePaths.find((p) => fs.existsSync(p)) || possibleImagePaths[0];
-logger.info({ imagesDir: IMAGES_DIR }, '📁 Static images directory resolved');
-
-app.use('/images', express.static(IMAGES_DIR, {
-  maxAge: '7d',
-  etag: true,
-}));
+// Serve uploaded images and thumbnails across candidate directories
+app.use('/images', (req, res, next) => {
+  const candidateDirs = [
+    path.join(__dirname, '..', 'data', 'images'),
+    path.join(__dirname, 'data', 'images'),
+    path.join(process.cwd(), 'data', 'images'),
+    path.join(process.cwd(), 'frontend-public', 'backend', 'data', 'images'),
+    path.join(process.cwd(), 'backend', 'data', 'images'),
+  ];
+  
+  const relPath = req.path;
+  for (const dir of candidateDirs) {
+    const fullPath = path.join(dir, relPath);
+    if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+      return res.sendFile(fullPath);
+    }
+  }
+  next();
+});
 
 // ─── Rate Limiters (B-104: must be applied BEFORE routes) ────────────────────
 app.use('/monasteries', writeLimiter);
