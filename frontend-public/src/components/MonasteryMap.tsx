@@ -74,6 +74,41 @@ const createDefaultIcon = () => {
   }
 };
 
+type MapStyle = 'voyager' | 'satellite' | 'topo';
+
+const TILE_LAYERS: Record<MapStyle, { url: string; attribution: string; name: string; icon: string }> = {
+  voyager: {
+    name: 'Street',
+    icon: '🗺️',
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  },
+  satellite: {
+    name: 'Satellite',
+    icon: '🛰️',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS',
+  },
+  topo: {
+    name: 'Topographic',
+    icon: '🏔️',
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors, SRTM | OpenTopoMap',
+  },
+};
+
+const getMonasteryElevation = (id: string): number => {
+  const elevations: Record<string, number> = {
+    pemayangtse: 2085,
+    enchey: 2000,
+    tashiding: 1795,
+    rumtek: 1500,
+    ranka: 1600,
+    dubdi: 2100,
+  };
+  return elevations[id.toLowerCase()] || 1800;
+};
+
 interface MonasteryMapProps {
   monasteries: Monastery[];
   center?: LatLngTuple;
@@ -89,6 +124,7 @@ function MonasteryMapComponent({
 }: MonasteryMapProps) {
   const [isClient, setIsClient] = useState(false);
   const [mapIcon, setMapIcon] = useState<Icon | undefined>();
+  const [activeStyle, setActiveStyle] = useState<MapStyle>('voyager');
 
   useEffect(() => {
     setIsClient(true);
@@ -109,8 +145,28 @@ function MonasteryMapComponent({
     );
   }
 
+  const currentLayer = TILE_LAYERS[activeStyle];
+
   return (
-    <div className="relative rounded-lg overflow-hidden shadow-lg" style={{ height }}>
+    <div className="relative rounded-lg overflow-hidden shadow-lg border border-gray-200 dark:border-gray-800" style={{ height }}>
+      {/* Floating Style Control Buttons */}
+      <div className="absolute top-3 right-3 z-[1000] flex bg-white/90 dark:bg-gray-900/90 backdrop-blur-md p-1 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 space-x-1">
+        {(Object.keys(TILE_LAYERS) as MapStyle[]).map((style) => (
+          <button
+            key={style}
+            onClick={() => setActiveStyle(style)}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center space-x-1 transition-all ${
+              activeStyle === style
+                ? 'bg-orange-600 text-white shadow'
+                : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+            }`}
+          >
+            <span>{TILE_LAYERS[style].icon}</span>
+            <span>{TILE_LAYERS[style].name}</span>
+          </button>
+        ))}
+      </div>
+
       <MapContainer
         center={center}
         zoom={zoom}
@@ -119,8 +175,9 @@ function MonasteryMapComponent({
       >
         <MapResizer />
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          key={activeStyle}
+          attribution={currentLayer.attribution}
+          url={currentLayer.url}
         />
         
         <MarkerClusterGroup
@@ -136,6 +193,7 @@ function MonasteryMapComponent({
               monastery.location.latitude,
               monastery.location.longitude
             ];
+            const elevation = getMonasteryElevation(monastery.id);
 
             return (
               <Marker
@@ -145,21 +203,26 @@ function MonasteryMapComponent({
               >
                 <Popup maxWidth={300} className="monastery-popup">
                   <div className="p-2">
-                    <h3 className="font-bold text-lg text-gray-900 mb-2">
-                      {monastery.name}
-                    </h3>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <h3 className="font-bold text-lg text-gray-900 leading-tight">
+                        {monastery.name}
+                      </h3>
+                      <span className="inline-flex items-center text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full shrink-0">
+                        🏔️ {elevation}m
+                      </span>
+                    </div>
 
                     <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                       {monastery.description}
                     </p>
 
-                    <div className="flex items-center text-gray-500 text-sm mb-3">
-                      <Calendar className="h-4 w-4 mr-1" />
+                    <div className="flex items-center text-gray-500 text-sm mb-2">
+                      <Calendar className="h-4 w-4 mr-1 text-orange-500" />
                       <span>Founded in {monastery.foundedYear}</span>
                     </div>
 
                     <div className="flex items-center text-gray-500 text-sm mb-4">
-                      <MapPin className="h-4 w-4 mr-1" />
+                      <MapPin className="h-4 w-4 mr-1 text-orange-500" />
                       <span className="line-clamp-1">{monastery.location.address}</span>
                     </div>
 
