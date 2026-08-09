@@ -75,9 +75,16 @@ app.use(express.json());
 
 // ─── Static File Serving (B-103a, B-103d) ────────────────────────────────────
 // Serve uploaded images and thumbnails
-const primaryImagesDir = path.join(__dirname, '..', 'data', 'images');
-const fallbackImagesDir = path.join(process.cwd(), 'data', 'images');
-const IMAGES_DIR = fs.existsSync(primaryImagesDir) ? primaryImagesDir : fallbackImagesDir;
+const possibleImagePaths = [
+  path.join(__dirname, '..', 'data', 'images'),
+  path.join(__dirname, 'data', 'images'),
+  path.join(process.cwd(), 'data', 'images'),
+  path.join(process.cwd(), 'frontend-public', 'backend', 'data', 'images'),
+  path.join(process.cwd(), 'backend', 'data', 'images'),
+];
+const IMAGES_DIR = possibleImagePaths.find((p) => fs.existsSync(p)) || possibleImagePaths[0];
+logger.info({ imagesDir: IMAGES_DIR }, '📁 Static images directory resolved');
+
 app.use('/images', express.static(IMAGES_DIR, {
   maxAge: '7d',
   etag: true,
