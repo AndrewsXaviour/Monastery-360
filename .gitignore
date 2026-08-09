@@ -23,7 +23,7 @@ frontend-public/backend/dist/
 frontend-public/backend/data/*.db
 frontend-public/backend/data/*.db-shm
 frontend-public/backend/data/*.db-wal
-frontend-public/backend/data/images/
+# frontend-public/backend/data/images/
 
 # ─── Environment Files ────────────────────────────────────────────────────────
 .env
