@@ -15,6 +15,7 @@ FROM base AS build
 RUN npm ci && npm cache clean --force
 COPY tsconfig.json ./
 COPY src/ ./src/
+COPY data/ ./data/
 RUN npm run build
 RUN npm prune --omit=dev
 
