@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-markercluster';
@@ -109,6 +109,16 @@ const getMonasteryElevation = (id: string): number => {
   return elevations[id.toLowerCase()] || 1800;
 };
 
+function MapFlyTo({ targetPosition }: { targetPosition?: LatLngTuple }) {
+  const map = useMap();
+  useEffect(() => {
+    if (targetPosition) {
+      map.flyTo(targetPosition, 13, { duration: 1.2 });
+    }
+  }, [map, targetPosition]);
+  return null;
+}
+
 interface MonasteryMapProps {
   monasteries: Monastery[];
   center?: LatLngTuple;
@@ -130,6 +140,14 @@ function MonasteryMapComponent({
     setIsClient(true);
     setMapIcon(createDefaultIcon());
   }, []);
+
+  // Compute flyTo target if search returns a single result
+  const flyToTarget: LatLngTuple | undefined = useMemo(() => {
+    if (monasteries.length === 1) {
+      return [monasteries[0].location.latitude, monasteries[0].location.longitude];
+    }
+    return undefined;
+  }, [monasteries]);
 
   if (!isClient) {
     return (
@@ -174,6 +192,7 @@ function MonasteryMapComponent({
         scrollWheelZoom={true}
       >
         <MapResizer />
+        <MapFlyTo targetPosition={flyToTarget} />
         <TileLayer
           key={activeStyle}
           attribution={currentLayer.attribution}

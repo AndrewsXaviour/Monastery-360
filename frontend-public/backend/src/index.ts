@@ -182,10 +182,10 @@ server.listen(PORT, '0.0.0.0', () => {
   logger.info({ url: `http://localhost:${PORT}/health` }, 'Health check endpoint');
   logger.info({ url: `http://localhost:${PORT}/images/` }, 'Static images endpoint');
 
-  // Auto-seed database if empty
+  // Auto-seed database if incomplete (fewer than 6 monasteries)
   try {
     const checkEmpty = db.prepare("SELECT count(*) as count FROM monasteries").get() as { count: number };
-    if (checkEmpty && checkEmpty.count === 0) {
+    if (checkEmpty && checkEmpty.count < 6) {
       logger.info('Database is empty. Seeding in the background...');
       const { exec } = require('child_process');
       const seedPath = path.join(__dirname, 'seed.js');
