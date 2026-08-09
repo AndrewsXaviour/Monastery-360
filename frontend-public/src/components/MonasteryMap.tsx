@@ -11,14 +11,33 @@ import { Monastery } from '@/types';
 import 'leaflet/dist/leaflet.css';
 import 'react-leaflet-markercluster/styles';
 
-function MapResizer() {
+function MapResizer({ monasteries }: { monasteries: Monastery[] }) {
   const map = useMap();
+
   useEffect(() => {
     const timer = setTimeout(() => {
       map.invalidateSize();
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [map]);
+      if (monasteries.length > 1) {
+        const points: LatLngTuple[] = monasteries.map((m) => [
+          m.location.latitude,
+          m.location.longitude,
+        ]);
+        map.fitBounds(points, { padding: [40, 40], maxZoom: 12 });
+      }
+    }, 250);
+
+    const container = map.getContainer();
+    const resizeObserver = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    resizeObserver.observe(container);
+
+    return () => {
+      clearTimeout(timer);
+      resizeObserver.disconnect();
+    };
+  }, [map, monasteries]);
+
   return null;
 }
 
@@ -191,7 +210,7 @@ function MonasteryMapComponent({
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={true}
       >
-        <MapResizer />
+        <MapResizer monasteries={monasteries} />
         <MapFlyTo targetPosition={flyToTarget} />
         <TileLayer
           key={activeStyle}
