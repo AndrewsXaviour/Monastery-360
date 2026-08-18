@@ -43,9 +43,9 @@ frontend-public/__mocks__/
 
 # ─── Documentation & Notes (not needed for app) ──────────────────────────────
 *.md
-!githandbook.md
-SIKKIM_OVERVIEW.md
-SIKKIM_RESUME_CONTENT.md
+*.docx
+!README.md
+!readme.md
 lighthouse-monasteries.json
 frontend-public/BACKEND_TASKS.md
 frontend-public/IMPROVEMENT_ROADMAP.md
